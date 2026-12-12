@@ -59,8 +59,9 @@ class ApiTest {
             client.post("/api/draw") { contentType(ContentType.Application.Json); setBody(cfg) }.body<DrawResult>()
         val seeded = config.copy(seed = 99)
         assertEquals(draw(seeded).draws, draw(seeded).draws)
-        val seeds = (1..3).map { draw(config).seed }.toSet()
-        assertNotEquals(1, seeds.size)
+        val seeds = (1..3).map { draw(config).seed }
+        assertNotEquals(1, seeds.toSet().size)
+        assertTrue(seeds.all { it in 1 until 1_000_000_000 }, "Seeds must stay exact in JavaScript: $seeds")
     }
 
     @Test

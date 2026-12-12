@@ -39,7 +39,7 @@ fun Route.apiRoutes() = route("/api") {
     /** Validates the config and draws teams for every team competition. Call again for a redraw. */
     post("/draw") {
         val config = call.receive<ScoreConfig>().resolve()
-        call.respond(drawTeams(config, config.seed ?: Random.nextLong()))
+        call.respond(drawTeams(config, config.seed ?: newSeed()))
     }
 
     /** Builds the .xlsx file. */
@@ -47,7 +47,7 @@ fun Route.apiRoutes() = route("/api") {
         val request = call.receive<WorkbookRequest>()
         val config = request.config.resolve()
         val teams = request.draws?.let { validateDraws(config, it) }
-            ?: validateDraws(config, drawTeams(config, config.seed ?: Random.nextLong()).draws)
+            ?: validateDraws(config, drawTeams(config, config.seed ?: newSeed()).draws)
         val bytes = WorkbookBuilder(config, teams).toBytes()
         call.response.header(
             HttpHeaders.ContentDisposition,
@@ -56,6 +56,9 @@ fun Route.apiRoutes() = route("/api") {
         call.respondBytes(bytes, XLSX)
     }
 }
+
+/** Short enough to type, and exact in JavaScript numbers (which lose precision above 2^53). */
+fun newSeed(): Long = Random.nextLong(1, 1_000_000_000)
 
 /** Keeps letters, digits, space, dash, underscore and dot; always ends in .xlsx. */
 fun safeFileName(name: String?): String {

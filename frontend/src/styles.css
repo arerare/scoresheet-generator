@@ -1,0 +1,239 @@
+:root {
+  --blue: #1f4e78;
+  --blue-light: #ddebf7;
+  --yellow: #fff2cc;
+  --gold: #ffd966;
+  --silver: #d9d9d9;
+  --bronze: #e6b98a;
+  --red: #f4b6b6;
+  --border: #bfbfbf;
+  --text: #1d1d1f;
+  --muted: #5f6368;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: #f4f6f9;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+header h1 {
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+
+section {
+  background: white;
+  border: 1px solid #e3e6ea;
+  border-radius: 10px;
+  padding: 16px 20px 20px;
+  margin: 16px 0;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 8px;
+  color: var(--blue);
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 16px 0 8px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  margin: 12px 0 4px;
+  display: flex;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: white;
+}
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  background: var(--yellow);
+}
+
+input.narrow {
+  width: 7em;
+}
+
+button {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: white;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--blue-light);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #173b5c;
+}
+
+button.link {
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  background: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.suffix {
+  margin-left: -8px;
+  padding-bottom: 8px;
+  color: var(--muted);
+}
+
+ol.competitions {
+  padding-left: 1.5em;
+  margin: 8px 0 12px;
+}
+
+ol.competitions li {
+  margin-bottom: 8px;
+}
+
+ol.competitions li > * {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+ol.competitions .buttons button {
+  padding: 4px 8px;
+  margin-right: 2px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  text-align: center;
+}
+
+th {
+  background: var(--blue);
+  color: white;
+}
+
+td.gold {
+  background: var(--gold);
+  font-weight: 600;
+}
+
+td.silver {
+  background: var(--silver);
+}
+
+td.bronze {
+  background: var(--bronze);
+}
+
+input.share {
+  width: 4.5em;
+  padding: 2px 4px;
+  background: var(--yellow);
+}
+
+.teams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.team {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-width: 120px;
+  background: var(--blue-light);
+}
+
+.team ul,
+.report ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+
+.report {
+  margin-top: 16px;
+  border-top: 1px solid #e3e6ea;
+}
+
+.errors {
+  background: #fdecec;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  padding: 12px 20px;
+}
+
+.errors ul {
+  margin: 6px 0 0;
+}
