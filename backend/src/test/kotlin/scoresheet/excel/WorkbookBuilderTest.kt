@@ -70,9 +70,18 @@ class WorkbookBuilderTest {
         assertEquals("", wb.value("Kim's quiz", "C2"))
         assertEquals("", wb.value("Summary", "E2"))
 
+        assertEquals(0, wb.value("Summary", "B9")) // competitions finished
+
         (0 until 6).forEach { p -> wb.enter("Kim's quiz", "B${2 + p}", p + 1) }
         wb.enter("Relay", "H2", 2) // Team 1: Ada, Bo, Cy
+
+        // Quiz done, Relay half done: totals show, but no rank (and so no podium colours) yet.
+        assertEquals(1, wb.value("Summary", "B9"))
+        assertEquals(listOf(15, 13, 12, 5, 4, 2), (2..7).map { wb.value("Summary", "D$it") })
+        assertEquals(List(6) { "" }, (2..7).map { wb.value("Summary", "E$it") })
+
         wb.enter("Relay", "H3", 1) // Team 2: Di, Ed, Fi
+        assertEquals(2, wb.value("Summary", "B9"))
 
         assertEquals(listOf(10, 8, 7, 5, 4, 2), (2..7).map { wb.value("Kim's quiz", "C$it") })
         assertEquals("Ada, Bo, Cy", wb.value("Relay", "G2"))
@@ -84,6 +93,24 @@ class WorkbookBuilderTest {
         assertEquals(listOf("Player", "Kim's quiz", "Relay (team)", "Total", "Rank"), (0..4).map { wb.getSheet("Summary").getRow(0).getCell(it).stringCellValue })
         assertEquals(listOf(15, 13, 12, 18, 17, 15), (2..7).map { wb.value("Summary", "D$it") })
         assertEquals(listOf(3, 5, 6, 1, 2, 3), (2..7).map { wb.value("Summary", "E$it") })
+    }
+
+    @Test
+    fun `rank waits for every competition, including the last place`() {
+        val cfg = ScoreConfig(listOf("Ada", "Bo", "Cy"), listOf(CompetitionInput("Quiz"), CompetitionInput("Final"))).resolve()
+        val wb = WorkbookBuilder(cfg, emptyList()).build()
+        listOf("Quiz", "Final").forEach { sheet ->
+            wb.enter(sheet, "B2", 1)
+            wb.enter(sheet, "B3", 2)
+        }
+        assertEquals(0, wb.value("Summary", "B6"))
+        assertEquals("", wb.value("Summary", "E2"))
+        wb.enter("Quiz", "B4", 3)
+        assertEquals(1, wb.value("Summary", "B6"))
+        assertEquals("", wb.value("Summary", "E2"))
+        wb.enter("Final", "B4", 3)
+        assertEquals(2, wb.value("Summary", "B6"))
+        assertEquals(listOf(1, 2, 3), (2..4).map { wb.value("Summary", "E$it") })
     }
 
     @Test

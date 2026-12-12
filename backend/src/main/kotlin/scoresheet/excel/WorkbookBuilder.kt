@@ -41,11 +41,11 @@ class WorkbookBuilder(
     fun build(): XSSFWorkbook {
         buildSetup()
         val teamsByCompetition = config.teamCompetitions.zip(teamDraws).toMap()
-        val pointColumns = config.competitions.mapIndexed { k, comp ->
+        val sheets = config.competitions.mapIndexed { k, comp ->
             val teams = teamsByCompetition[comp]
             if (teams == null) buildIndividualSheet(k, comp) else buildTeamSheet(k, comp, teams)
         }
-        buildSummary(pointColumns)
+        buildSummary(sheets)
         wb.forceFormulaRecalculation = true
         return wb
     }
@@ -96,8 +96,18 @@ class WorkbookBuilder(
 
     // --- Competition sheets ------------------------------------------------------
 
-    /** Player | Place | Points. Returns the points column letter. */
-    private fun buildIndividualSheet(k: Int, comp: Competition): String {
+    /** What the Summary needs from a competition sheet. */
+    private data class CompetitionSheet(
+        /** Column with each player's points, rows [FIRST_ROW]..lastPlayerRow. */
+        val pointsColumn: String,
+        /** Where places are entered, e.g. "B2:B8". */
+        val placeRange: String,
+        /** Number of places to enter before the competition is finished. */
+        val placeCount: Int,
+    )
+
+    /** Player | Place | Points. */
+    private fun buildIndividualSheet(k: Int, comp: Competition): CompetitionSheet {
         val ws = wb.createSheet(comp.name)
         val pts = pointsRange(k)
         header(ws, listOf("Player", "Place", "Points"))
@@ -114,15 +124,15 @@ class WorkbookBuilder(
         ws.createFreezePane(0, 1)
         note(ws, lastPlayerRow + 2, "The winner gets ${config.winnerPoints[k]} points. Enter each player's place (1–$n).")
         note(ws, lastPlayerRow + 3, "Red place = the same place has been given twice.")
-        return "C"
+        return CompetitionSheet("C", "\$B\$$FIRST_ROW:\$B\$$lastPlayerRow", n)
     }
 
     /**
      * Left: player table (Player | Team | Place | Points), filled from the team table.
      * Right: team table (Team | Members | Place | Points per player) where places are entered.
-     * Each member gets the average points of the places the team covers. Returns the points column.
+     * Each member gets the average points of the places the team covers.
      */
-    private fun buildTeamSheet(k: Int, comp: Competition, teams: Teams): String {
+    private fun buildTeamSheet(k: Int, comp: Competition, teams: Teams): CompetitionSheet {
         val t = teams.size
         val size = n / t
         val lastTeamRow = FIRST_ROW + t - 1
@@ -162,12 +172,16 @@ class WorkbookBuilder(
         note(ws, row++, "Team competition: $t teams of $size players. Enter each team's place (1–$t) in the team table on the right.")
         note(ws, row++, "Each player gets the average points for the places their team covers (e.g. the winning team: places 1–$size).")
         note(ws, row, "Red place = the same place has been given twice.")
-        return "D"
+        return CompetitionSheet("D", "\$H\$$FIRST_ROW:\$H\$$lastTeamRow", t)
     }
 
     // --- Summary -----------------------------------------------------------------
 
-    private fun buildSummary(pointColumns: List<String>) {
+    /**
+     * Totals per player by name. Rank (and with it the gold/silver/bronze highlight) stays blank until
+     * every competition has all its places entered, so the podium isn't shown before the end.
+     */
+    private fun buildSummary(sheets: List<CompetitionSheet>) {
         val ws = wb.createSheet(SUMMARY)
         val compCount = config.competitions.size
         val headings = config.competitions.map { it.name + if (it.isTeam) " (team)" else "" }
@@ -175,12 +189,14 @@ class WorkbookBuilder(
         val lastCompCol = col(1 + compCount)
         val totalCol = col(2 + compCount)
         val rankCol = col(3 + compCount)
+        val statusRow = lastPlayerRow + 2
+        val finished = "\$B\$$statusRow"
         for (i in 0 until n) {
             val r = FIRST_ROW + i
             ws.formula(r, 1, nameFormula(r), styles.border)
             config.competitions.forEachIndexed { k, comp ->
                 val sheet = sheetRef(comp.name)
-                val pc = pointColumns[k]
+                val pc = sheets[k].pointsColumn
                 ws.formula(
                     r, 2 + k,
                     "SUMIF($sheet!\$A\$$FIRST_ROW:\$A\$$lastPlayerRow,\$A$r,$sheet!\$$pc\$$FIRST_ROW:\$$pc\$$lastPlayerRow)",
@@ -190,7 +206,7 @@ class WorkbookBuilder(
             ws.formula(r, 2 + compCount, "SUM(B$r:$lastCompCol$r)", styles.total)
             ws.formula(
                 r, 3 + compCount,
-                "IF($totalCol$r=0,\"\",RANK($totalCol$r,\$$totalCol\$$FIRST_ROW:\$$totalCol\$$lastPlayerRow))",
+                "IF($finished<$compCount,\"\",RANK($totalCol$r,\$$totalCol\$$FIRST_ROW:\$$totalCol\$$lastPlayerRow))",
                 styles.center,
             )
         }
@@ -200,7 +216,18 @@ class WorkbookBuilder(
         ws.width(2 + compCount, 9)
         ws.width(3 + compCount, 9)
         ws.createFreezePane(1, 1)
-        note(ws, lastPlayerRow + 2, "Adds up each player's points from every competition by name. Top 3 are highlighted in gold, silver and bronze.")
+        // A competition counts as finished when every place on its sheet is filled in.
+        ws.set(statusRow, 1, "Competitions finished", styles.boldBorder)
+        ws.formula(
+            statusRow, 2,
+            config.competitions.zip(sheets).joinToString("+") { (comp, sheet) ->
+                "(COUNT(${sheetRef(comp.name)}!${sheet.placeRange})=${sheet.placeCount})"
+            },
+            styles.boldCenter,
+        )
+        ws.set(statusRow, 3, "of $compCount", styles.border)
+        note(ws, statusRow + 2, "Adds up each player's points from every competition by name.")
+        note(ws, statusRow + 3, "Rank and the gold, silver and bronze highlight appear when all competitions are finished.")
     }
 
     // --- Helpers -----------------------------------------------------------------

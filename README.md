@@ -8,7 +8,7 @@ Fill in a web form, draw teams if you have team competitions, and download an `.
 
 - **Setup** sheet: player names and the points table. Both can still be changed in Excel, and every other sheet follows.
 - **One sheet per competition**: enter each player's place and their points appear straight away. A place given twice turns red, and the top 3 are highlighted in gold, silver and bronze.
-- **Summary** sheet: adds up each player's points by name, with total and rank.
+- **Summary** sheet: adds up each player's points by name and shows the total as you go. The rank and the gold, silver and bronze highlight only appear once every competition has all its places filled in, so the podium isn't given away early.
 
 **Points.** The winner of the first competition gets 10 points, and each later competition gives 5 more (both configurable), so the result stays open until the end. Lower places get a share of the winner's points. By default the share drops evenly from 100 % to 20 %, and you can set your own.
 
