@@ -1,0 +1,17 @@
+# Gradle / IntelliJ
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+out/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Generated sheets
+*.xlsx
+
+# OS
+.DS_Store
