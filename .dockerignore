@@ -1,0 +1,7 @@
+**/node_modules
+**/build
+**/dist
+.gradle
+.kotlin
+.idea
+.git
